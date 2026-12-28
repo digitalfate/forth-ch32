@@ -1,0 +1,18 @@
+\ Tasks for check.sh
+blink = [40,1]
+fail  = [41,1]
+big   = [42,1]
+
+once blink:init
+run  blink:main 16                \ counts in its RAM
+RUN  [40,1]second
+run  blink:left                   \ stopped: leaves a number
+run  blink:deep                   \ stopped: takes a number of the REPL
+once fail:init                    \ stopped, fail:main never runs
+run  fail:main 4
+run  big:main 9000                \ stopped: too much RAM
+run  blink:nosuch                 \ line 14: no such word
+run  nosuch:main                  \ line 15: no such unit
+run  first                        \ line 16: it is in [40,1]
+run  blink:main 16 bytes          \ line 17: wrong
+blink [40,1]                      \ line 18: wrong

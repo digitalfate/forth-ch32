@@ -1,0 +1,29 @@
+# Programs
+/vm
+/vm0
+/ffc
+/ffs
+/fcl
+/vm_src/vm
+/vm_src/vm0
+/ffc_src/ffc
+/ffs_src/ffs
+/fcl_src/fcl
+
+# Build
+build/
+/rv32/
+/rv32c/
+/rv32q/
+*.o
+*.a
+*.lst
+__pycache__/
+
+# Images and output of the tests
+/flash.bin
+/swio.pkg
+/v003.pkg
+/check.out
+*.log
+*.log.before
