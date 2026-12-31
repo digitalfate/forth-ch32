@@ -29,7 +29,7 @@ breadboard: the bootstrap, the console, packages and Modbus RTU work. The W25Q i
 | `libffs`  | filesystem, dictionary, bytecode: common code of all programs |
 | `ffc_src`, `ffs_src`, `fcl_src` | the host tools |
 | `examples`| two registers without hardware: `temp.fs`, `serial.fs`, and `demo.sh`, which loads and reads them; `bench.sh` measures the speed of a board |
-| `lib`     | the system in Forth: `system.fs`, `clean.fs`, `install.fs`, `remove.fs`; `ram.fs` is not in the image |
+| `lib`     | the system in Forth: `system.fs`, `clean.fs`, `install.fs`, `remove.fs`, and the text of `HELP`; `ram.fs` is not in the image |
 | `tests`   | test sources and the expected output |
 
 ## Build
@@ -73,6 +73,11 @@ those of other units go by units: `[1,1]clean, keep, used?`. `BYE` or Ctrl-D exi
 restarts after `BYE`, it asks first. A letter that is not US-ASCII is shown as `?`: check the
 keyboard layout.
 
+The text of `HELP` is not in the firmware, it is the file `[1,5]help.txt`, in the repository
+`lib/help.txt`. It may be translated, in UTF-8: the first word of a line and the two signs before it
+stay as they are. An image without the file works too, but `HELP` has nothing to show:
+`./ffs -f flash.bin -u 1,5 -w lib/help.txt` adds it.
+
 The same from the host:
 
 ```
@@ -100,7 +105,7 @@ is `[group,member]NAME.TYP`.
 - A unit may have a name, see below. Then `blink:name` is the same as `[40,1]name`.
 - `[*,*]` means words without a unit.
 - `[0,0]` and `[0,1]` are for system files, `[1,1]` is `clean.fs`, `[1,2]` is `install.fs`,
-  `[1,3]` is `remove.fs`, `[1,4]` is for `ram.fs`.
+  `[1,3]` is `remove.fs`, `[1,4]` is for `ram.fs`, `[1,5]` is `help.txt`.
 
 Words of page 0 are compiled only into a new image (`ffc -S`, done by `make image`). They
 cannot be changed later.

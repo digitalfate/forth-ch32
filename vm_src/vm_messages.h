@@ -128,7 +128,7 @@
 // REPL: WORDS, SEE, HELP
 #define MSG_WORDS_TOTAL         "\n%u word(s). HELP lists the built-in ones"
 #define MSG_HELP_HINT           "\n\nHELP name - about one word, WORDS - your words, SEE name - source of your word"
-#define MSG_HELP_WORD           "\n%s  %s  %s"
+#define MSG_NO_HELP             "\nno help.txt in [1,5], see lib/help.txt"
 #define MSG_HELP_USER           "\n%s is your word, try SEE %s"
 #define MSG_HELP_INTERNAL       "\n%s is an internal primitive"
 #define MSG_NO_SOURCE           "no source available"

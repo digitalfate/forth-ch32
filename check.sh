@@ -307,6 +307,10 @@ tests() {
     section "WORDS, SEE, HELP, DEBUG"
     run ./vm -h
     run ./ffc -y -f "$TMP/n7.bin" tests/t0.fs tests/t6.fs
+    echo "--- the text of HELP is a file of the image, there is none yet"
+    printf 'help\nhelp dup\nhelp nosuchword\nsee dup\n' > "$TMP/help.in"
+    repl "$TMP/n7.bin" "$TMP/help.in"
+    run ./ffs -y -f "$TMP/n7.bin" -u 1,5 -w lib/help.txt
     repl "$TMP/n7.bin" tests/words.fs
     echo "--- two letters of UTF-8: ?? is an unknown word. One letter and a backspace: 3"
     printf '\320\277\321\200\n\320\277\1773 .\n' > "$TMP/utf.in"
@@ -664,6 +668,7 @@ EOF
     cp "$TMP/n14.bin" "$TMP/m2.bin"
     repl0 "$TMP/m2.bin" tests/compact.fs
     echo "--- all of these are refused, then 3"
+    run ./ffs -y -f "$TMP/m1.bin" -u 1,5 -w lib/help.txt
     repl0 "$TMP/m1.bin" tests/nocomp.fs
 
     section "package of a unit: words with CREATE and DOES> from the REPL"

@@ -21,6 +21,7 @@ endif
 	$(FFC) -y -f $(WORK) -u 1,1 clean.fs
 	$(FFC) -y -f $(WORK) -u 1,2 install.fs
 	$(FFC) -y -f $(WORK) -u 1,3 remove.fs
+	$(FFS) -y -f $(WORK) -u 1,5 -w help.txt
 	$(VM) -f $(WORK) -e '[1,1]clean' < /dev/null
 	mv -f $(WORK) $(IMAGE)
 	@echo "$(IMAGE) is ready"

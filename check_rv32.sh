@@ -100,6 +100,7 @@ go() {
     date
     make -C lib image IMAGE="$TMP/sys.bin"
     ./ffc -y -f "$TMP/t.bin" tests/t0.fs tests/t6.fs tests/t7.fs
+    ./ffs -y -f "$TMP/t.bin" -u 1,5 -w lib/help.txt
     cp "$TMP/t.bin" "$TMP/ini.bin"
     ./ffs -y -f "$TMP/ini.bin" -u 0,1 -w tests/INIT.SYS
 

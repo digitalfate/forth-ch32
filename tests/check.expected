@@ -843,6 +843,24 @@ Opened 2 MB flash image: TMP/n7.bin
 [FFC SUCCESS] Compilation finished clean.
 
 [exit code 0]
+--- the text of HELP is a file of the image, there is none yet
+
+$ ./vm -i -f TMP/n7.bin < TMP/help.in
+Forth REPL. HELP for help, BYE or Ctrl-D to exit.
+> help 
+no help.txt in [1,5], see lib/help.txt ok
+> help dup 
+no help.txt in [1,5], see lib/help.txt ok
+> help nosuchword 
+no help.txt in [1,5], see lib/help.txt ok
+> see dup no source available ok
+> 
+[exit code 0]
+
+$ ./ffs -y -f TMP/n7.bin -u 1,5 -w lib/help.txt
+Opened 2 MB flash image: TMP/n7.bin
+Written 'help.txt' (26 pages)
+[exit code 0]
 
 $ ./vm -i -f TMP/n7.bin < tests/words.fs
 Forth REPL. HELP for help, BYE or Ctrl-D to exit.
@@ -1460,7 +1478,7 @@ const, answer, main, outer, far, late
 [20,1]> help [20,1]main 
 [20,1]main is your word, try SEE [20,1]main ok
 [20,1]> help new_unit 
-NEW_UNIT  ( -- )  NEW_UNIT [10,1] starts a new unit, new words go there ok
+no help.txt in [1,5], see lib/help.txt ok
 [20,1]> create tail 5 ,  ok
 [20,1]> UNIT [*,*]  ok
 > [20,1]tail execute @ .            \ 5 5  ok
@@ -1833,9 +1851,9 @@ VM Error: a:b: invalid word name
 [40,1]> drop                              \ error: SP STACK UNDERFLOW! 
 VM Error: SP STACK UNDERFLOW!
 [40,1]> help tasks 
-TASKS  ( -- )  tasks from INIT.SYS and their state ok
+no help.txt in [1,5], see lib/help.txt ok
 [40,1]> help my 
-MY  ( -- addr )  RAM of the task, in the REPL - of the current unit ok
+no help.txt in [1,5], see lib/help.txt ok
 [40,1]> unit [40,1]  ok
 [40,1]> tasks 
   done     [40,1]init, RAM 32, 16 bytes
@@ -2158,7 +2176,7 @@ run  blink:main 16
 [40,1]> : load 1 ;                        \ error: reserved 
 VM Error: load is reserved
 [40,1]> help load 
-LOAD  ( -- )  LOAD a.fs b.fs compiles files, their old words are replaced ok
+no help.txt in [1,5], see lib/help.txt ok
 [40,1]> words 
 slow, init, main, second, left, deep, first, show, twice2, answer
 [41,1]main, init
@@ -2475,7 +2493,7 @@ Type the text. A line with . ends it, Ctrl-C cancels
 VM Error: REWRITE does not work in a file
 bad.fs, line 1. The old words stay
 [40,1]> help REWRITE 
-REWRITE  ( sector -- addr )  start a new content of the sector, write it to addr ok
+no help.txt in [1,5], see lib/help.txt ok
 [40,1]> .s                                \ <0> <0>  ok
 [40,1]> 
 [exit code 0]
@@ -2897,6 +2915,9 @@ Opened 2 MB flash image: TMP/n32.bin.new
 [FFC SUCCESS] Compilation finished clean.
 
 Written 'remove.fs' (2 pages)
+../ffs -y -f TMP/n32.bin.new -u 1,5 -w help.txt
+Opened 2 MB flash image: TMP/n32.bin.new
+Written 'help.txt' (26 pages)
 ../vm -f TMP/n32.bin.new -e '[1,1]clean' < /dev/null
 Execute word [1,1]clean 0x8020
 sectors written: 0 mv -f TMP/n32.bin.new TMP/n32.bin
@@ -2908,8 +2929,8 @@ Opened 2 MB flash image: TMP/n32.bin
 
 Filesystem layout:
   FS Offset   : 0x042000 (sector 66)
-  Dir Sectors : 8 (6/512 slots used, 0 deleted)
-  Data Space  : 425 / 438 sectors free (425 clean, 0 dirty)
+  Dir Sectors : 8 (7/512 slots used, 0 deleted)
+  Data Space  : 423 / 438 sectors free (423 clean, 0 dirty)
 
 Slot  UIC       Filename                         Flags   Sectors  Size
 -----------------------------------------------------------------------------
@@ -2919,6 +2940,7 @@ Slot  UIC       Filename                         Flags   Sectors  Size
 3     [1,1]     clean.fs                         -T-F    2        8192 B
 4     [1,2]     install.fs                       -T-F    3        12288 B
 5     [1,3]     remove.fs                        -T-F    1        4096 B
+6     [1,5]     help.txt                         -T--    2        8192 B
 
 [exit code 0]
 
@@ -2949,7 +2971,7 @@ $ ./ffc -c TMP/n33.bin -f TMP/n32.bin
 New flash image created (size: 0x200000)
 create new structure
 [FFC] Words: 116, token pages 16 -> 15, dictionary records 116 -> 116
-[FFC] Files: 3, free sectors 425 -> 425
+[FFC] Files: 4, free sectors 423 -> 423
 [FFC SUCCESS] Compact image: TMP/n33.bin
 [exit code 0]
 
@@ -3340,7 +3362,7 @@ VM Error: UP STACK OVERFLOW!
 > ws-demo                           \ 3040 232 3040 3040 232 3040  ok
 > .s                                \ <0> <0>  ok
 > help allot 
-ALLOT  ( n -- )  take n bytes at HERE, -n ALLOT gives them back ok
+no help.txt in [1,5], see lib/help.txt ok
 > 
 [exit code 0]
 
@@ -3989,6 +4011,7 @@ b
 big.txt
 cut.in
 dead.in
+help.in
 i2c.bin
 keep.txt
 late.bin
@@ -4115,6 +4138,11 @@ VM Error: Undefined primitive
 > 
 [exit code 0]
 --- all of these are refused, then 3
+
+$ ./ffs -y -f TMP/m1.bin -u 1,5 -w lib/help.txt
+Opened 2 MB flash image: TMP/m1.bin
+Written 'help.txt' (26 pages)
+[exit code 0]
 
 $ ./vm0 -i -f TMP/m1.bin < tests/nocomp.fs
 Forth REPL. HELP for help, BYE or Ctrl-D to exit.
@@ -4404,10 +4432,11 @@ cr, space, 1+, 1-, negate, 0<, <>, abs, min, max, nip, tuck, ?dup,
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    package.sys                         14  -T--
-1672 KB free ok
+1664 KB free ok
 [70,1]> 
 [exit code 0]
 
@@ -4450,18 +4479,19 @@ cr, space, 1+, 1-, negate, 0<, <>, abs, min, max, nip, tuck, ?dup,
 [70,1]> 70 1 [1,2]install execute no .pkg file in the unit  ok
 [70,1]> show ver-2 43 2 -1 9   ok
 [70,1]> files 
-  [0,0]     BITMAP.SYS                           3  SBP-
+  [0,0]     BITMAP.SYS                           4  SBP-
   [0,0]     JOURNAL.SYS                         40  SBP-
   [0,1]     DICT.SYS                          8256  SBP-
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    answer.fs                          292  -T-F
   [70,1]    install.sys                          5  -T--
   [70,1]    package.sys                         14  -T--
-1664 KB free ok
+1656 KB free ok
 [70,1]> 
 [exit code 0]
 
@@ -4785,9 +4815,10 @@ VM Error: [44,1] cannot be a unit
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
-1676 KB free ok
+1668 KB free ok
 [70,1]> clean sectors written: 6  ok
 [70,1]> 
 [exit code 0]
@@ -4828,14 +4859,14 @@ $ ./ffs -f TMP/ver.bin -i [70,1]package.sys
 Opened 2 MB flash image: TMP/ver.bin
 
 File details:
-  Slot Index  : 9
+  Slot Index  : 10
   Directory   : [70,1] (0x4601)
   Filename    : package.sys
   Flags       : 0xFE [User, Text, Writable]
   Used Size   : 256 B (1 pages)
   Allocated   : 4096 B (1 data sectors, 0 indirect sectors)
   Sector Slots:
-    [ 0] Direct   -> Sector 93 (0x05D000)
+    [ 0] Direct   -> Sector 95 (0x05F000)
 
 [exit code 0]
 
@@ -4912,7 +4943,7 @@ image none
 [exit code 0]
 
 $ ./fcl image TMP/b1.bin
-TMP/b1.bin: 169 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/b1.bin: 195 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl version
@@ -5240,7 +5271,7 @@ $ ./ffc -c TMP/tick2.bin -f TMP/tick.bin
 New flash image created (size: 0x200000)
 create new structure
 [FFC] Words: 148, token pages 18 -> 17, dictionary records 148 -> 148
-[FFC] Files: 12, free sectors 410 -> 413
+[FFC] Files: 13, free sectors 408 -> 411
 [FFC SUCCESS] Compact image: TMP/tick2.bin
 [exit code 0]
 
@@ -5988,13 +6019,14 @@ files
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    answer.fs                          292  -T-F
   [70,1]    install.sys                          5  -T--
   [70,1]    package.sys                         14  -T--
   [70,1]    app.pkg                            197  -B--
-1660 KB free ok
+1652 KB free ok
 [74,1]> bye 
 [exit code 0]
 vm0 0
@@ -6203,11 +6235,12 @@ UNIT [70,1]  ok
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    big.txt                          20000  -T--
   [70,1]    package.sys                         18  -T--
-1652 KB free ok
+1644 KB free ok
 [70,1]> cat app.pkg 
 VM Error: app.pkg: no such file in this unit
 [70,1]> [exit code 0]
@@ -6235,13 +6268,14 @@ UNIT [70,1]  ok
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    big.txt                          20000  -T--
   [70,1]    package.sys                         18  -T--
   [70,1]    app.pkg                            342  -B--
   [70,1]    install.sys                          8  -T--
-1644 KB free ok
+1636 KB free ok
 [70,1]> cat app.pkg 
 VM Error: app.pkg is not a text
 [70,1]> [exit code 0]
@@ -6261,12 +6295,13 @@ UNIT [70,1]  ok
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    big.txt                          20000  -T--
   [70,1]    install.sys                          4  -T--
   [70,1]    package.sys                         14  -T--
-1648 KB free ok
+1640 KB free ok
 [70,1]> cat app.pkg 
 VM Error: app.pkg: no such file in this unit
 [70,1]> [exit code 0]
@@ -6310,13 +6345,14 @@ VM Error: [0,1]x: this file cannot be changed
   [1,1]     clean.fs                          7064  -T-F
   [1,2]     install.fs                       10203  -T-F
   [1,3]     remove.fs                          500  -T-F
+  [1,5]     help.txt                          6490  -T--
   [51,1]    sys.fs                              38  -T-F
   [60,1]    keep.txt                          8893  -T--
   [70,1]    big.txt                          20000  -T--
   [70,1]    install.sys                          4  -T--
   [70,1]    package.sys                         14  -T--
   [70,1]    x                                    4  -T--
-1644 KB free ok
+1636 KB free ok
 [70,1]> cat app.pkg 
 VM Error: app.pkg: no such file in this unit
 [70,1]> [exit code 0]
@@ -6643,7 +6679,7 @@ $ bash tests/frames.sh PORT 00 01 00 00 00 08 01 42 02 00 00 10 00 55 9 00 02 00
 --- the image, then 0
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6658,7 +6694,7 @@ Forth REPL. HELP for help, BYE or Ctrl-D to exit.
 > [78,1]get execute [exit code 124]
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6681,7 +6717,7 @@ Bootstrap: waits for an image, fcl image flash.bin
 [exit code 0]
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6703,7 +6739,7 @@ Bootstrap: waits for an image, fcl image flash.bin
 [exit code 0]
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6725,7 +6761,7 @@ Bootstrap: waits for an image, fcl image flash.bin
 [exit code 0]
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6747,7 +6783,7 @@ Bootstrap: waits for an image, fcl image flash.bin
 [exit code 0]
 
 $ ./fcl image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl get 77,1
@@ -6888,7 +6924,7 @@ node is locked and in operation: only registers, version, scan and bye without t
 --- the image too, the bootstrap asks for the key once more
 
 $ ./fcl -k KEY image TMP/net6.bin
-TMP/net6.bin: 178 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
+TMP/net6.bin: 204 page(s) written, 2 MB of flash, 8 directory sectors, the device starts
 [exit code 0]
 
 Bootstrap: waits for an image, fcl image flash.bin
@@ -7100,6 +7136,9 @@ Opened 8 MB flash image: TMP/big.bin.new
 [FFC SUCCESS] Compilation finished clean.
 
 Written 'remove.fs' (2 pages)
+../ffs -y -f TMP/big.bin.new -u 1,5 -w help.txt
+Opened 8 MB flash image: TMP/big.bin.new
+Written 'help.txt' (26 pages)
 ../vm -f TMP/big.bin.new -e '[1,1]clean' < /dev/null
 Execute word [1,1]clean 0x8020
 sectors written: 0 mv -f TMP/big.bin.new TMP/big.bin
@@ -7112,7 +7151,7 @@ $ ./fcl image TMP/big.bin
 [exit code 1]
 
 $ ./fcl image TMP/big.bin
-TMP/big.bin: 121 page(s) written, 8 MB of flash, 32 directory sectors, the device starts
+TMP/big.bin: 147 page(s) written, 8 MB of flash, 32 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl  term < TMP/net.in
@@ -7158,7 +7197,7 @@ Written 'seq.txt' (426 pages)
 [exit code 0]
 
 $ ./fcl image TMP/net8.bin
-TMP/net8.bin: 605 page(s) written, 4 MB of flash, 16 directory sectors, the device starts
+TMP/net8.bin: 632 page(s) written, 4 MB of flash, 16 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl  term < TMP/net.in
@@ -7170,13 +7209,13 @@ Forth REPL. HELP for help, BYE or Ctrl-D to exit.
 [exit code 0]
 4 MB: vm0 0
 Opened 4 MB flash image: TMP/net7.bin
-  Dir Sectors : 16 (16/1024 slots used, 1 deleted)
-  Data Space  : 889 / 942 sectors free (889 clean, 0 dirty)
+  Dir Sectors : 16 (17/1024 slots used, 1 deleted)
+  Data Space  : 887 / 942 sectors free (887 clean, 0 dirty)
 0     [0,0]     BITMAP.SYS                       SBP-    1        4096 B
 1     [0,0]     JOURNAL.SYS                      SBP-    4        16384 B
 2     [0,1]     DICT.SYS                         SBP-    3        12288 B
-14    [0,1]     INIT.SYS                         -T--    1        4096 B
-15    [60,1]    seq.txt                          -T--    28       110592 B
+15    [0,1]     INIT.SYS                         -T--    1        4096 B
+16    [60,1]    seq.txt                          -T--    28       110592 B
 3
 --- the VM writes files there, then clean: version 5, the big file is the same
 Execute word [1,1]clean 0x8020
@@ -7185,7 +7224,7 @@ version 5
 seq.txt is the same
 
 $ ./fcl image TMP/net8.bin
-TMP/net8.bin: 605 page(s) written, 8 MB of flash, 32 directory sectors, the device starts
+TMP/net8.bin: 632 page(s) written, 8 MB of flash, 32 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl  term < TMP/net.in
@@ -7197,13 +7236,13 @@ Forth REPL. HELP for help, BYE or Ctrl-D to exit.
 [exit code 0]
 8 MB: vm0 0
 Opened 8 MB flash image: TMP/net7.bin
-  Dir Sectors : 32 (16/2048 slots used, 1 deleted)
-  Data Space  : 1897 / 1950 sectors free (1897 clean, 0 dirty)
+  Dir Sectors : 32 (17/2048 slots used, 1 deleted)
+  Data Space  : 1895 / 1950 sectors free (1895 clean, 0 dirty)
 0     [0,0]     BITMAP.SYS                       SBP-    1        4096 B
 1     [0,0]     JOURNAL.SYS                      SBP-    4        16384 B
 2     [0,1]     DICT.SYS                         SBP-    3        12288 B
-14    [0,1]     INIT.SYS                         -T--    1        4096 B
-15    [60,1]    seq.txt                          -T--    28       110592 B
+15    [0,1]     INIT.SYS                         -T--    1        4096 B
+16    [60,1]    seq.txt                          -T--    28       110592 B
 3
 --- the VM writes files there, then clean: version 5, the big file is the same
 Execute word [1,1]clean 0x8020
@@ -7212,7 +7251,7 @@ version 5
 seq.txt is the same
 
 $ ./fcl image TMP/net8.bin
-TMP/net8.bin: 605 page(s) written, 16 MB of flash, 63 directory sectors, the device starts
+TMP/net8.bin: 632 page(s) written, 16 MB of flash, 63 directory sectors, the device starts
 [exit code 0]
 
 $ ./fcl  term < TMP/net.in
@@ -7224,13 +7263,13 @@ Forth REPL. HELP for help, BYE or Ctrl-D to exit.
 [exit code 0]
 16 MB: vm0 0
 Opened 16 MB flash image: TMP/net7.bin
-  Dir Sectors : 63 (16/4032 slots used, 1 deleted)
-  Data Space  : 3914 / 3967 sectors free (3914 clean, 0 dirty)
+  Dir Sectors : 63 (17/4032 slots used, 1 deleted)
+  Data Space  : 3912 / 3967 sectors free (3912 clean, 0 dirty)
 0     [0,0]     BITMAP.SYS                       SBP-    1        4096 B
 1     [0,0]     JOURNAL.SYS                      SBP-    4        16384 B
 2     [0,1]     DICT.SYS                         SBP-    3        12288 B
-14    [0,1]     INIT.SYS                         -T--    1        4096 B
-15    [60,1]    seq.txt                          -T--    28       110592 B
+15    [0,1]     INIT.SYS                         -T--    1        4096 B
+16    [60,1]    seq.txt                          -T--    28       110592 B
 3
 --- the VM writes files there, then clean: version 5, the big file is the same
 Execute word [1,1]clean 0x8020

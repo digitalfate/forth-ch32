@@ -18,168 +18,9 @@
 
 #define LINE_WIDTH		72
 
-typedef struct {
-    const char *name;
-    const char *stack;							// NULL: title of a group
-    const char *text;
-} help_t;
-
-static const help_t help_table[] = {
-    { "Stack", NULL, NULL },
-    { "DUP",		"( x -- x x )",				"copy the top" },
-    { "DROP",		"( x -- )",					"remove the top" },
-    { "SWAP",		"( a b -- b a )",			"exchange two items" },
-    { "OVER",		"( a b -- a b a )",			"copy the second item" },
-    { "ROT",		"( a b c -- b c a )",		"move the third item to the top" },
-    { "2DUP",		"( a b -- a b a b )",		"copy two items" },
-    { ">R",			"( x -- )",					"move to the return side, only in : ;" },
-    { "R>",			"( -- x )",					"take back what >R moved, only in : ;" },
-    { "R@",			"( -- x )",					"copy what >R moved, only in : ;" },
-
-    { "Arithmetic", NULL, NULL },
-    { "+",			"( a b -- a+b )",			"add" },
-    { "-",			"( a b -- a-b )",			"subtract" },
-    { "*",			"( a b -- a*b )",			"multiply" },
-    { "/",			"( a b -- quot )",			"signed division" },
-    { "MOD",		"( a b -- rem )",			"signed remainder" },
-    { "/MOD",		"( a b -- rem quot )",		"remainder and quotient" },
-    { "2*",			"( x -- x*2 )",				"shift left by 1" },
-    { "2/",			"( x -- x/2 )",				"arithmetic shift right by 1" },
-
-    { "Bits", NULL, NULL },
-    { "AND",		"( a b -- c )",				"bitwise and" },
-    { "OR",			"( a b -- c )",				"bitwise or" },
-    { "XOR",		"( a b -- c )",				"bitwise exclusive or" },
-    { "INVERT",		"( a -- b )",				"invert all bits" },
-    { "LSHIFT",		"( x n -- y )",				"shift left by n" },
-    { "RSHIFT",		"( x n -- y )",				"unsigned shift right by n" },
-
-    { "Comparison: -1 is true, 0 is false", NULL, NULL },
-    { "=",			"( a b -- f )",				"equal" },
-    { "<",			"( a b -- f )",				"a < b, signed" },
-    { ">",			"( a b -- f )",				"a > b, signed" },
-    { "U<",			"( a b -- f )",				"a < b, unsigned" },
-    { "0=",			"( x -- f )",				"x is 0" },
-    { "0>",			"( x -- f )",				"x is above 0, signed" },
-
-    { "Memory", NULL, NULL },
-    { "@",			"( addr -- x )",			"read a 32-bit cell" },
-    { "!",			"( x addr -- )",			"write a 32-bit cell" },
-    { "C@",			"( addr -- c )",			"read a byte" },
-    { "C!",			"( c addr -- )",			"write a byte" },
-    { "HERE",		"( -- addr )",				"the first free byte of RAM" },
-    { "ALLOT",		"( n -- )",					"take n bytes at HERE, -n ALLOT gives them back" },
-    { "UNUSED",		"( -- n )",					"how many bytes of RAM are free" },
-    { "RAM-FILL",   "( -- )",                   "fill the free RAM to see later what was used, see lib/ram.fs" },
-
-    { "Input and output", NULL, NULL },
-    { ".",			"( x -- )",					"print a number" },
-    { ".\"",		"( -- )",					"print the text up to the closing quote" },
-    { "S\"",		"( -- addr len )",			"text up to the closing quote, only in : ;" },
-    { "EMIT",		"( c -- )",					"print a character" },
-    { "KEY",		"( -- c )",					"wait for a key up to 200 ms, 0 = none" },
-    { "KEY?",		"( -- f )",					"is a key pressed" },
-    { "WS2812",     "( addr len -- )",          "send RAM to a chain of leds, bytes G R B for each" },
-    { "SWIO!",      "( x reg -- )",             "write a debug register of a CH32V003 at PD3, see examples/swio.fs" },
-    { "SWIO@",      "( reg -- x )",             "read a debug register of a CH32V003, -1 = no chip" },
-    { "I2C",        "( addr out in chip -- n )", "send out bytes from addr, read in bytes to it, 0 = ok" },
-#if PINS
-    { "PIN-MODE",   "( mode pin -- )",          "0 input, 1 with pull-up, 2 with pull-down, 3 output, 4 open drain" },
-    { "PIN!",       "( x pin -- )",             "0 = low, any other number = high" },
-    { "PIN@",       "( pin -- f )",             "is the pin high" },
-#endif
-
-#if COMPILER
-    { "Control flow, only in : ;", NULL, NULL },
-    { "IF",			"( f -- )",					"IF ... THEN or IF ... ELSE ... THEN" },
-    { "ELSE",		"( -- )",					"IF ... ELSE ... THEN" },
-    { "THEN",		"( -- )",					"the end of IF" },
-    { "BEGIN",		"( -- )",					"BEGIN ... UNTIL or BEGIN ... WHILE ... REPEAT" },
-    { "UNTIL",		"( f -- )",					"back to BEGIN while f is 0" },
-    { "WHILE",		"( f -- )",					"leave the loop if f is 0" },
-    { "REPEAT",		"( -- )",					"back to BEGIN" },
-    { "DO",			"( limit start -- )",		"DO ... LOOP or DO ... +LOOP" },
-    { "LOOP",		"( -- )",					"next step, up to limit - 1" },
-    { "+LOOP",		"( n -- )",					"step by n, n may be negative" },
-    { "I",			"( -- n )",					"index of the loop" },
-    { "J",			"( -- n )",					"index of the outer loop" },
-    { "LEAVE",		"( -- )",					"leave the loop now" },
-    { "UNLOOP",		"( -- )",					"drop the loop, needed before EXIT inside DO" },
-    { "EXIT",		"( -- )",					"return from the word" },
-
-    { "New words", NULL, NULL },
-    { ":",			"( -- )",					": name ... ; makes a new word" },
-    { ";",			"( -- )",					"the end of a new word" },
-    { "CONSTANT",	"( x -- )",					"x CONSTANT name" },
-    { "CREATE",		"( -- )",					"CREATE name, then data: 1 , 2 , 3 ," },
-    { ",",			"( x -- )",					"add a cell to the CREATEd word" },
-    { "DOES>",		"( -- addr )",				": kind CREATE , DOES> @ ; what its words do" },
-#else
-    { "Other", NULL, NULL },
-#endif
-    { "EXECUTE",	"( xt -- )",				"run the word with this token" },
-    { "ABORT",      "( -- )",                   "an error: stops the line, the task or install.sys" },
-    { "'",          "( -- xt )",                "' name gives the token of a word, then EXECUTE" },
-#if COMPILER
-    { "[']",        "( -- xt )",                "the same inside : ;" },
-#endif
-
-    { "Units", NULL, NULL },
-    { "NEW_UNIT",   "( -- )",                   "NEW_UNIT [10,1] starts a new unit, new words go there" },
-    { "UNIT",       "( -- )",                   "UNIT [10,1] opens a unit, [*,*] - words without a unit" },
-    { "[g,u]name",  "( -- xt )",                "token of a word of another unit, then EXECUTE" },
-
-    { "blink:name", "( -- xt )",                "the same, blink = [g,u] is a line of INIT.SYS" },
-
-    { "Files", NULL, NULL },
-    { "FILES",      "( -- )",                   "list the files: unit, name, bytes" },
-    { "CAT",        "( -- )",                   "CAT a.fs shows a file, also CAT [10,1]a.fs" },
-    { "WRITE",      "( -- )",                   "WRITE a.fs - next lines go to the file, a line with . ends it" },
-    { "DELETE",     "( -- )",                   "DELETE a.fs deletes a file, its words stay" },
-#if COMPILER
-    { "LOAD",       "( -- )",                   "LOAD a.fs b.fs compiles files, their old words are replaced" },
-#endif
-    { "FORGET",     "( -- )",                   "FORGET name deletes a word if nobody calls it" },
-
-    { "Sectors with words, see lib/clean.fs", NULL, NULL },
-    { "REWRITE",    "( sector -- addr )",       "start a new content of the sector, write it to addr" },
-    { "PROGRAM",    "( from to len -- )",       "write bytes there, from RAM or flash" },
-    { "REWRITE-END", "( -- )",                  "replace the old content, safe against a power loss" },
-    { "REWRITE-WORDS", "( -- )",                "the same, but an error if a live word would be lost" },
-
-    { "Words from the host, see lib/install.fs", NULL, NULL },
-    { "PKG-BEGIN",  "( uic -- )",               "the next words replace all words of this unit" },
-    { "PKG-TOKEN",  "( slots -- token )",       "take a place of 8-byte slots for a word" },
-    { "PKG-WORD",   "( entry code len -- )",    "write a word, both parts are in RAM" },
-    { "PKG-END",    "( -- )",                   "delete the old words, safe against a power loss" },
-    { "DELETE-FILES", "( uic -- n )",           "delete all files of the unit, see lib/remove.fs" },
-
-    { "Packages, see lib/install.fs", NULL, NULL },
-    { "VM-VERSION", "( -- n )",                 "version of the VM: 8 bits major, 8 minor, 16 patch" },
-    { "CHECKSUM",   "( n addr len -- n )",      "checksum of RAM or flash: n * 33 XOR byte for every byte" },
-    { "FILE-NEW",   "( name len uic -- )",      "start a new file of the unit, the name is in RAM" },
-    { "FILE-ADD",   "( addr len -- )",          "write bytes to it, from RAM or flash" },
-    { "FILE-END",   "( -- )",                   "the new file replaces the old one" },
-    { "FILE-DELETE", "( name len uic -- )",     "delete a file, there may be no such file" },
-    { "SCRIPT",     "( uic -- )",               "after this line run install.sys of the unit, then [1,2]finish" },
-
-    { "Tasks", NULL, NULL },
-    { "TASKS",      "( -- )",                   "tasks from INIT.SYS and their state" },
-    { "MY",         "( -- addr )",              "RAM of the task, in the REPL - of the current unit" },
-    { "MS@",        "( -- u )",                 "milliseconds: MS@ ... MS@ SWAP - is the time passed" },
-
-    { "Console", NULL, NULL },
-    { "WORDS",		"( -- )",					"list your words, then by units: [10,1]name, name" },
-    { "SEE",		"( -- )",					"SEE name shows the source of your word" },
-    { "HELP",		"( -- )",					"HELP or HELP name" },
-    { "DEBUG",		"( -- )",					"DEBUG ON or DEBUG OFF: stack checks" },
-    { ".s",			"( -- )",					"show the data stack" },
-    { "bye",		"( -- )",					"exit. A device restarts, it asks first: reboot? y/n" },
-    { "\\",			"( -- )",					"comment up to the end of the line" },
-    { "(",			"( -- )",					"comment up to )" },
-};
-
-#define HELP_COUNT		(sizeof(help_table) / sizeof(help_table[0]))
+// The text is a file of the image, see lib/help.txt: 4.8 KB less in the chip
+#define HELP_UIC            0x0105U             // [1,5]
+#define HELP_FILE           "help.txt"
 
 static VM_LOCAL int column;
 
@@ -253,48 +94,100 @@ void list_words(void) {
     printf(MSG_WORDS_TOTAL, (unsigned)count);
 }
 
-static int is_built_in(const char *name) {
-    size_t i;
+// Next line of the help for this VM: '=' for a title, ' ' for a word, 0 at the end of the file.
+// name: the first word of the line, *text: where the line begins without its two signs
+static int help_line(source_t *s, uint32_t *pos, char *name, uint32_t *text) {
+    int c, kind, wanted, n;
 
-    for (i = 0; i < HELP_COUNT; i++)
-        if (help_table[i].stack && name_eq_nocase(name, help_table[i].name)) return 1;
-    for (i = 0x20; i < 0x80; i++)
-        if (prim_name((uint8_t)i) && name_eq_nocase(name, prim_name((uint8_t)i))) return 1;
+    while ((c = source_char(s, *pos)) >= 0) {
+        wanted = c == ' ' || c == (COMPILER ? 'c' : 'n') || (PINS && c == 'p');
+        kind = source_char(s, *pos + 1) == '=' ? '=' : ' ';
+        *text = *pos + 2;
+        for (n = 0; n < MAX_WORD_NAME_LEN && (c = source_char(s, *text + n)) > ' '; n++) name[n] = (char)c;
+        name[n] = '\0';
+        while ((c = source_char(s, *pos)) >= 0 && c != '\n') (*pos)++;
+        (*pos)++;
+        if (wanted && n > 0) return kind;
+    }
     return 0;
+}
+
+static void help_print(source_t *s, uint32_t pos) {
+    int c;
+
+    putchar('\n');
+    while ((c = source_char(s, pos++)) >= ' ') putchar(c);
+}
+
+// Shows the line about the word if show is not 0. Returns 0 if there is no such line, -1 without
+// the file. NOINLINE: its buffer must not stay on the stack
+static NOINLINE int help_word(const char *name, int show) {
+    source_t s;
+    char found[MAX_WORD_NAME_LEN + 1];
+    uint32_t text, pos = 0;
+    int kind;
+
+    if (!source_open(&s, HELP_UIC, HELP_FILE)) return -1;
+    while ((kind = help_line(&s, &pos, found, &text)) != 0) {
+        if (kind != ' ' || !name_eq_nocase(name, found)) continue;
+        if (show) help_print(&s, text);
+        return 1;
+    }
+    return 0;
+}
+
+static NOINLINE void help_list(void) {
+    source_t s;
+    char name[MAX_WORD_NAME_LEN + 1];
+    uint32_t text, pos = 0;
+    int kind;
+
+    if (!source_open(&s, HELP_UIC, HELP_FILE)) {
+        printf(MSG_NO_HELP);
+        return;
+    }
+    while ((kind = help_line(&s, &pos, name, &text)) != 0) {
+        if (kind == ' ') {
+            put_name(name);
+            continue;
+        }
+        putchar('\n');
+        help_print(&s, text);
+        printf("\n  ");
+        column = 2;
+    }
+    printf(MSG_HELP_HINT);
+}
+
+static const char *internal_name(const char *name) {
+    int i;
+
+    for (i = 0x20; i < 0x80; i++)
+        if (prim_name((uint8_t)i) && name_eq_nocase(name, prim_name((uint8_t)i))) return prim_name((uint8_t)i);
+    return NULL;
 }
 
 void help(const char *name) {
     fs_word_entry_t e;
     const char *bare = name;
-    size_t i;
+    int found;
 
     if (!name) {
-        for (i = 0; i < HELP_COUNT; i++) {
-            if (help_table[i].stack) {
-                put_name(help_table[i].name);
-            } else {
-                printf("\n\n%s\n  ", help_table[i].name);
-                column = 2;
-            }
-        }
-        printf(MSG_HELP_HINT);
+        help_list();
         return;
     }
-    if (word_lookup(&bare, &e)) {				// it is also found first
+    if (word_lookup(&bare, &e)) {               // it is also found first
         printf(MSG_HELP_USER, name, name);
         return;
     }
-    for (i = 0; i < HELP_COUNT; i++) {
-        if (!help_table[i].stack || !name_eq_nocase(name, help_table[i].name)) continue;
-        printf(MSG_HELP_WORD, help_table[i].name, help_table[i].stack, help_table[i].text);
+    found = help_word(name, 1);
+    if (found > 0) return;
+    if (found < 0) {
+        printf(MSG_NO_HELP);
         return;
     }
-    for (i = 0x20; i < 0x80; i++) {
-        if (!prim_name((uint8_t)i) || !name_eq_nocase(name, prim_name((uint8_t)i))) continue;
-        printf(MSG_HELP_INTERNAL, prim_name((uint8_t)i));
-        return;
-    }
-    word_unknown(name);
+    if (!internal_name(name)) word_unknown(name);
+    printf(MSG_HELP_INTERNAL, internal_name(name));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -392,6 +285,6 @@ void see_word(const char *name) {
         see_source(&e, bare);
         return;
     }
-    if (!is_built_in(name)) word_unknown(name);
+    if (help_word(name, 0) <= 0 && !internal_name(name)) word_unknown(name);
     printf(MSG_NO_SOURCE);
 }
